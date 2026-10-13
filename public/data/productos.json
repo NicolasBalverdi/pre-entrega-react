@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "nombre": "Monitor Curvo",
+    "precio": 300000,
+    "stock": 22,
+    "imagen": "/images/MonitorCurvo.webp"
+  },
+  {
+    "id": 2,
+    "nombre": "Mouse Razer",
+    "precio": 45500,
+    "stock": 2,
+    "imagen": "/images/Mouse.webp"
+  },
+  {
+    "id": 3,
+    "nombre": "Teclado Razer",
+    "precio": 80000,
+    "stock": 2,
+    "imagen": "/images/Teclado.webp"
+  }
+]
