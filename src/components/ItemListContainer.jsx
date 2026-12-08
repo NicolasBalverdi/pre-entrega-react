@@ -1,4 +1,7 @@
+// src/components/ItemListContainer.jsx
 import { useState, useEffect } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../firebase/config';
 import Item from './Item';
 
 export default function ItemListContainer() {
@@ -7,37 +10,33 @@ export default function ItemListContainer() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch('/data/productos.json')
-      .then((respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error('No se pudo cargar la información de los productos');
-        }
-        return respuesta.json();
+    const productosRef = collection(db, 'productos');
+
+    getDocs(productosRef)
+      .then((snapshot) => {
+        const lista = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setProductos(lista);
       })
-      .then((datos) => {
-        setProductos(datos);
-      })
-      .catch((error) => {
-        setError(error.message);
+      .catch((err) => {
+        console.error('Error al cargar productos:', err);
+        setError('No se pudieron cargar los productos desde Firebase.');
       })
       .finally(() => {
         setCargando(false);
       });
   }, []);
 
-  if (cargando) {
-    return <p>Cargando catálogo, por favor espere...</p>;
-  }
-
-  if (error) {
-    return <p>Error: {error}</p>;
-  }
+  if (cargando) return <p>Cargando productos...</p>;
+  if (error) return <p>{error}</p>;
+  if (productos.length === 0) return <p>No hay productos cargados en Firestore.</p>;
 
   return (
     <div>
       <h2>Catálogo de Productos</h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-        {}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', justifyContent: 'center' }}>
         {productos.map((prod) => (
           <Item key={prod.id} producto={prod} />
         ))}
