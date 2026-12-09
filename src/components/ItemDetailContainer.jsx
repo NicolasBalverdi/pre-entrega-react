@@ -54,6 +54,7 @@ export default function ItemDetailContainer() {
       <img src={producto.imagen} alt={producto.nombre} style={{ width: '300px', objectFit: 'cover' }} />
       <div>
         <h2>{producto.nombre}</h2>
+        {producto.descripcion && <p>{producto.descripcion}</p>}
         <p>Precio: ${producto.precio}</p>
         <p>Stock total: {producto.stock}</p>
         <p>En tu carrito: {cantidadEnCarrito}</p>

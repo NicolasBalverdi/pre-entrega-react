@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import ItemListContainer from './components/ItemListContainer';
 import ItemDetailContainer from './components/ItemDetailContainer';
 import CartView from './components/CartView';
+import Gestion from './components/Gestion';
 
 function App() {
   return (
@@ -20,6 +21,8 @@ function App() {
             <Route path="producto/:id" element={<ItemDetailContainer />} />
             {}
             <Route path="carrito" element={<CartView />} />
+            {}
+            <Route path="gestion" element={<Gestion />} />
           </Route>
         </Routes>
       </BrowserRouter>
