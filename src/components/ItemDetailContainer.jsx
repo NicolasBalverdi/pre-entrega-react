@@ -50,8 +50,8 @@ export default function ItemDetailContainer() {
   };
 
   return (
-    <div style={{ display: 'flex', gap: '20px', padding: '20px' }}>
-      <img src={producto.imagen} alt={producto.nombre} style={{ width: '300px', objectFit: 'cover' }} />
+    <div style={{ display: 'flex', gap: '20px', padding: '20px', flexWrap: 'wrap', justifyContent: 'center'}}>
+      <img src={producto.imagen} alt={producto.nombre} style={{ width: '300px', maxWidth: '100%', objectFit: 'cover' }} />
       <div>
         <h2>{producto.nombre}</h2>
         {producto.descripcion && <p>{producto.descripcion}</p>}

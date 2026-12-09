@@ -8,6 +8,7 @@ export default function NavBar() {
     <nav style={{ display: 'flex', gap: '20px', padding: '10px', backgroundColor: '#eee', alignItems: 'center', flexWrap: 'wrap'}}>
       <Link to="/">Inicio</Link>
       <Link to="/productos">Productos</Link>
+      <Link to="/nosotros">Nosotros</Link>
       {usuario ? (
         <>
           <Link to="/gestion">Gestión</Link>

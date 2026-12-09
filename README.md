@@ -1,16 +1,48 @@
-# React + Vite
+# Mi Tiendita React - Proyecto Final
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web de e-commerce desarrollada con **React**, **Vite**, **React Router** y **Firebase**.
 
-Currently, two official plugins are available:
+## Funcionalidades principales
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Catálogo e Inicio:** lectura de productos desde Firebase Firestore, con vista de productos en oferta en Inicio y catálogo completo en Productos.
+- **Detalle y Carrito:** control de stock en tiempo real mediante `CartContext`, permitiendo agregar productos desde la tarjeta o el detalle, eliminar ítems individuales y vaciar el carrito.
+- **Nosotros:** listado del equipo cargado dinámicamente desde Firestore.
+- **Autenticación y Rutas Protegidas:** inicio de sesión y registro con Firebase Authentication `AuthContext`, restringiendo el acceso al panel de gestión.
+- **Gestión (CRUD):** creación, edición y eliminación de productos con validaciones y confirmación, más creación y eliminación de cupones de descuento `cupones`.
 
-## React Compiler
+## Tecnologías utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React + Vite
+- React Router DOM
+- Firebase
+- Vercel
 
-## Expanding the ESLint configuration
+## Instalación y ejecución local
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/NicolasBalverdi/pre-entrega-react.git
+   cd pre-entrega-react
+   ```
+
+2. Instalar las dependencias:
+   ```bash
+   npm install
+   ```
+
+3. Crear un archivo `.env` en la raíz del proyecto con las credenciales de Firebase:
+   ```env
+   VITE_FIREBASE_API_KEY=tu_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=tu_auth_domain
+   VITE_FIREBASE_PROJECT_ID=tu_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=tu_storage_bucket
+   VITE_FIREBASE_MESSAGING_SENDER_ID=tu_messaging_sender_id
+   VITE_FIREBASE_APP_ID=tu_app_id
+   ```
+
+4. Iniciar el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+
+5. Abrir en el navegador la URL local que muestre la terminal (generalmente `http://localhost:5173`).

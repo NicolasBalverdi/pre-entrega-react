@@ -1,13 +1,7 @@
 import { useState, useEffect } from 'react';
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-} from 'firebase/firestore';
+import {collection, getDocs, addDoc, updateDoc, deleteDoc, doc,} from 'firebase/firestore';
 import { db } from '../firebase/config';
+import Cupones from './Cupones';
 
 const ESTADO_INICIAL = {
   nombre: '',
@@ -15,6 +9,7 @@ const ESTADO_INICIAL = {
   stock: '',
   imagen: '',
   descripcion: '',
+  oferta: false,
 };
 
 export default function Gestion() {
@@ -47,10 +42,13 @@ export default function Gestion() {
     cargarProductos();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
+    ...prev,
+    [name]: type === 'checkbox' ? checked : value,
+    }));
+};
 
   const validarFormulario = () => {
     const nuevosErrores = {};
@@ -75,184 +73,196 @@ export default function Gestion() {
     return Object.keys(nuevosErrores).length === 0;
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
     setMensaje('');
 
     if (!validarFormulario()) return;
 
     const datosProducto = {
-      nombre: form.nombre.trim(),
-      precio: Number(form.precio),
-      stock: Number(form.stock),
-      imagen: form.imagen.trim(),
-      descripcion: form.descripcion.trim(),
+    nombre: form.nombre.trim(),
+    precio: Number(form.precio),
+    stock: Number(form.stock),
+    imagen: form.imagen.trim(),
+    descripcion: form.descripcion.trim(),
+    oferta: Boolean(form.oferta),
     };
 
     try {
-      if (editandoId) {
+    if (editandoId) {
         const docRef = doc(db, 'productos', editandoId);
         await updateDoc(docRef, datosProducto);
         setMensaje('Producto actualizado correctamente.');
-      } else {
+    } else {
         await addDoc(collection(db, 'productos'), datosProducto);
         setMensaje('Producto agregado correctamente.');
-      }
-
-      setForm(ESTADO_INICIAL);
-      setEditandoId(null);
-      setErrores({});
-      await cargarProductos();
-    } catch (err) {
-      console.error('Error al guardar:', err);
-      setMensaje('Ocurrió un error al guardar el producto en Firebase.');
     }
-  };
 
-  const iniciarEdicion = (producto) => {
+    setForm(ESTADO_INICIAL);
+    setEditandoId(null);
+    setErrores({});
+    await cargarProductos();
+    } catch (err) {
+    console.error('Error al guardar:', err);
+    setMensaje('Ocurrió un error al guardar el producto en Firebase.');
+    }
+};
+
+const iniciarEdicion = (producto) => {
     setEditandoId(producto.id);
     setForm({
-      nombre: producto.nombre || '',
-      precio: producto.precio ?? '',
-      stock: producto.stock ?? '',
-      imagen: producto.imagen || '',
-      descripcion: producto.descripcion || '',
+    nombre: producto.nombre || '',
+    precio: producto.precio ?? '',
+    stock: producto.stock ?? '',
+    imagen: producto.imagen || '',
+    descripcion: producto.descripcion || '',
+    oferta: Boolean(producto.oferta),
     });
     setErrores({});
     setMensaje('');
-  };
+};
 
-  const cancelarEdicion = () => {
+const cancelarEdicion = () => {
     setEditandoId(null);
     setForm(ESTADO_INICIAL);
     setErrores({});
-  };
+};
 
-  const confirmarEliminacion = async () => {
+const confirmarEliminacion = async () => {
     if (!productoAEliminar) return;
 
     try {
-      await deleteDoc(doc(db, 'productos', productoAEliminar.id));
-      setMensaje(`"${productoAEliminar.nombre}" fue eliminado.`);
-      setProductoAEliminar(null);
-      await cargarProductos();
+    await deleteDoc(doc(db, 'productos', productoAEliminar.id));
+    setMensaje(`"${productoAEliminar.nombre}" fue eliminado.`);
+    setProductoAEliminar(null);
+    await cargarProductos();
     } catch (err) {
-      console.error('Error al eliminar:', err);
-      setMensaje('Ocurrió un error al eliminar el producto.');
+    console.error('Error al eliminar:', err);
+    setMensaje('Ocurrió un error al eliminar el producto.');
     }
-  };
+};
 
-  return (
+return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h2>Gestión de Productos (CRUD)</h2>
+    <h2>Gestión de Productos (CRUD)</h2>
 
-      {mensaje && (
+    {mensaje && (
         <p style={{ padding: '10px', backgroundColor: '#1f4e3d', color: 'white', borderRadius: '4px' }}>
-          {mensaje}
+        {mensaje}
         </p>
-      )}
+    )}
 
-      {}
-      <form
+    <form
         onSubmit={handleSubmit}
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          border: '1px solid #555',
-          padding: '15px',
-          marginBottom: '30px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        border: '1px solid #555',
+        padding: '15px',
+        marginBottom: '30px',
         }}
-      >
+    >
         <h3>{editandoId ? 'Editar Producto' : 'Nuevo Producto'}</h3>
 
         <input
-          type="text"
-          name="nombre"
-          placeholder="Nombre del producto"
-          value={form.nombre}
-          onChange={handleChange}
+        type="text"
+        name="nombre"
+        placeholder="Nombre del producto"
+        value={form.nombre}
+        onChange={handleChange}
         />
         {errores.nombre && <small style={{ color: '#ff6b6b' }}>{errores.nombre}</small>}
 
         <input
-          type="number"
-          name="precio"
-          placeholder="Precio"
-          value={form.precio}
-          onChange={handleChange}
+        type="number"
+        name="precio"
+        placeholder="Precio"
+        value={form.precio}
+        onChange={handleChange}
         />
         {errores.precio && <small style={{ color: '#ff6b6b' }}>{errores.precio}</small>}
 
         <input
-          type="number"
-          name="stock"
-          placeholder="Stock disponible"
-          value={form.stock}
-          onChange={handleChange}
+        type="number"
+        name="stock"
+        placeholder="Stock disponible"
+        value={form.stock}
+        onChange={handleChange}
         />
         {errores.stock && <small style={{ color: '#ff6b6b' }}>{errores.stock}</small>}
 
         <input
-          type="text"
-          name="imagen"
-          placeholder="Ruta de imagen (ej: /images/Mouse.webp o URL https://...)"
-          value={form.imagen}
-          onChange={handleChange}
+        type="text"
+        name="imagen"
+        placeholder="Ruta de imagen (ej: /images/Mouse.webp o URL https://...)"
+        value={form.imagen}
+        onChange={handleChange}
         />
         {errores.imagen && <small style={{ color: '#ff6b6b' }}>{errores.imagen}</small>}
 
         <textarea
-          name="descripcion"
-          placeholder="Descripción (mínimo 10 caracteres)"
-          rows="3"
-          value={form.descripcion}
-          onChange={handleChange}
+        name="descripcion"
+        placeholder="Descripción (mínimo 10 caracteres)"
+        rows="3"
+        value={form.descripcion}
+        onChange={handleChange}
         />
         {errores.descripcion && <small style={{ color: '#ff6b6b' }}>{errores.descripcion}</small>}
 
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <input
+        type="checkbox"
+        name="oferta"
+        checked={form.oferta}
+        onChange={handleChange}
+        />
+        Producto en oferta
+        </label>
+
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button type="submit" style={{ padding: '8px 14px', cursor: 'pointer' }}>
+        <button type="submit" style={{ padding: '8px 14px', cursor: 'pointer' }}>
             {editandoId ? 'Guardar cambios' : 'Agregar producto'}
-          </button>
+        </button>
 
-          {editandoId && (
+        {editandoId && (
             <button type="button" onClick={cancelarEdicion} style={{ padding: '8px 14px', cursor: 'pointer' }}>
-              Cancelar edición
+            Cancelar edición
             </button>
-          )}
+        )}
         </div>
-      </form>
+    </form>
 
-      {}
-      <h3>Productos en Firestore</h3>
-      {cargando ? (
+    <h3>Productos en Firestore</h3>
+    {cargando ? (
         <p>Cargando lista...</p>
-      ) : (
+    ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {productos.map((prod) => (
+        {productos.map((prod) => (
             <div
-              key={prod.id}
-              style={{
+            key={prod.id}
+            style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
                 border: '1px solid #444',
                 padding: '10px',
-              }}
+            }}
             >
-              <div>
+            <div>
                 <strong>{prod.nombre}</strong> — ${prod.precio} (Stock: {prod.stock})
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
                 <button onClick={() => iniciarEdicion(prod)} style={{ cursor: 'pointer' }}>
-                  Editar
+                Editar
                 </button>
                 <button
-                  onClick={() => setProductoAEliminar(prod)}
-                  style={{ backgroundColor: '#d9534f', color: 'white', border: 'none', padding: '5px 10px', cursor: 'pointer' }}
+                onClick={() => setProductoAEliminar(prod)}
+                style={{ backgroundColor: '#d9534f', color: 'white', border: 'none', padding: '5px 10px', cursor: 'pointer' }}
                 >
-                  Eliminar
+                Eliminar
                 </button>
               </div>
             </div>
@@ -260,7 +270,6 @@ export default function Gestion() {
         </div>
       )}
 
-      {}
       {productoAEliminar && (
         <div
           style={{
@@ -289,6 +298,7 @@ export default function Gestion() {
           </div>
         </div>
       )}
+    <Cupones/>
     </div>
   );
 }

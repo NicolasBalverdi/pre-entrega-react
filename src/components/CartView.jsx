@@ -28,6 +28,8 @@ export default function CartView() {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
               borderBottom: '1px solid #eee',
               padding: '10px 0',
             }}
@@ -57,7 +59,7 @@ export default function CartView() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginTop: '20px' }}>
         <button
           onClick={clearCart}
           style={{ backgroundColor: '#555', color: 'white', border: 'none', padding: '8px 14px', cursor: 'pointer' }}
